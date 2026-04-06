@@ -1,7 +1,6 @@
 import pytest
 from helpers.urls import Urls
-from page_objects.base_page import BasePage
-import allure
+from page_objects.login_page import LoginPage
 from selenium import webdriver
 
 @pytest.fixture(params=["chrome"])
@@ -17,6 +16,6 @@ def driver(request):
 
 @pytest.fixture
 def authorized_driver(driver):
-    base_page = BasePage(driver)
-    base_page.authorize("maslennikov_36@gmail.com", "qwerty123456")
+    login_page = LoginPage(driver)
+    login_page.authorize("maslennikov_36@gmail.com", "qwerty123456")
     return driver

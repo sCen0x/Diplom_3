@@ -5,6 +5,7 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException
 from helpers.locators import Locators
 from helpers.urls import Urls
 import allure
+import time
 
 class BasePage:
     def __init__(self, driver):
@@ -65,14 +66,30 @@ class BasePage:
         WebDriverWait(self.driver, timeout).until(EC.invisibility_of_element_located(locator))
 
     @allure.step("Дождаться появления элемента: {locator}")
-    def wait_until_element_visible(self, locator, time=5):
-        WebDriverWait(self.driver, time).until(EC.visibility_of_element_located(locator))
+    def wait_until_element_visible(self, locator, timeout=5):
+        WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(locator))
         return self.driver.find_element(*locator)
 
-    @allure.step("Заполнить форму входа: email={email}, password={password}")
-    def authorize(self, email, password):
-        self.click_element(Locators.PERSONAL_ACCOUNT_BUTTON)
-        self.wait_until_url_matches(Urls.PERSONAL_ACCOUNT_URL)
-        self.enter_text(Locators.EMAIL_INPUT, email)
-        self.enter_text(Locators.PASSWORD_INPUT, password)
-        self.click_element(Locators.SIGN_IN_BUTTON)
+    @allure.step("Дождаться кликабельности элемента: {locator}")
+    def wait_element_to_be_clickable(self, locator, timeout=5):
+        return WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(locator))
+    
+    @allure.step("Проверить видимость элемента: {locator}")
+    def is_element_visible(self, locator, timeout=5):
+        try:
+            WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(locator))
+            return True
+        except TimeoutException:
+            return False
+    
+    @allure.step("Дождаться появления текста в элементе: {locator}")
+    def wait_for_text_in_element(self, locator, text, timeout=10):
+        WebDriverWait(self.driver, timeout).until(EC.text_to_be_present_in_element(locator, text))
+    
+    @allure.step("Дождаться, что элемент содержит число")
+    def wait_for_element_to_have_number(self, locator, timeout=20):
+        WebDriverWait(self.driver, timeout).until(lambda driver: any(char.isdigit() for char in self.get_element_text(locator)))
+
+    @allure.step("Принудительная пауза: {seconds} секунд")
+    def sleep(self, seconds):
+        time.sleep(seconds)

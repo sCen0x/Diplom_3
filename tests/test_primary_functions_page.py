@@ -10,7 +10,7 @@ class TestPrimaryFunctionsPage:
         primary_functions_page = PrimaryFunctionsPage(driver)
         primary_functions_page.click_on_personal_account_button()
         primary_functions_page.click_on_constructor_button()
-        assert primary_functions_page.is_constructor_panel_visible
+        assert primary_functions_page.is_constructor_panel_visible()
 
     @allure.title("Переход по клику на «Лента заказов»")
     def test_navigate_to_order_feed_section(self, driver):
